@@ -92,3 +92,82 @@ h2 {
 .data-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filter-count {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #767680;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-label {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #767680;
+}
+
+.filter select {
+  font: inherit;
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid #dcdcdf;
+  border-radius: 4px;
+  background: #fff;
+  color: #1a1a1a;
+  min-width: 180px;
+}
+
+.filter-active .filter-label {
+  color: #1f4fd1;
+}
+
+.filter-active select {
+  border-color: #1f4fd1;
+  background: #eef3ff;
+}
+
+.clear-filters {
+  font: inherit;
+  font-size: 14px;
+  padding: 5px 12px;
+  border: 1px solid #dcdcdf;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f4fd1;
+  cursor: pointer;
+}
+
+.clear-filters:hover {
+  background: #f6f6f7;
+}
+
+.filter-empty {
+  padding: 24px 12px;
+  text-align: center;
+  color: #666;
+}
+
+.filter-empty p {
+  margin: 0 0 12px;
+}
