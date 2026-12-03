@@ -22,6 +22,15 @@ function formatCreatedAt(value: string): string {
 }
 
 export default function BookingsList({ bookings }: Props) {
+  if (bookings.length === 0) {
+    return (
+      <div className="panel">
+        <h2>Bookings</h2>
+        <p className="empty-message">No bookings for this day yet.</p>
+      </div>
+    )
+  }
+
   return (
     <div className="panel">
       <h2>Bookings</h2>
