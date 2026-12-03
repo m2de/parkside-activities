@@ -9,9 +9,10 @@ export interface ScheduleSession {
 
 interface Props {
   sessions: ScheduleSession[]
+  onSelectSession: (id: number) => void
 }
 
-export default function ScheduleTable({ sessions }: Props) {
+export default function ScheduleTable({ sessions, onSelectSession }: Props) {
   return (
     <div className="panel">
       <table className="data-table">
@@ -26,9 +27,25 @@ export default function ScheduleTable({ sessions }: Props) {
         </thead>
         <tbody>
           {sessions.map((session) => (
-            <tr key={session.id}>
+            <tr
+              key={session.id}
+              className="clickable-row"
+              onClick={() => onSelectSession(session.id)}
+            >
               <td>{session.start_time}</td>
-              <td>{session.activity}</td>
+              <td>
+                {/* A real button so the row can be opened from the keyboard too. */}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    onSelectSession(session.id)
+                  }}
+                >
+                  {session.activity}
+                </button>
+              </td>
               <td>{session.duration_minutes} min</td>
               <td>{session.capacity}</td>
               <td>{session.bookings}</td>

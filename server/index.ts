@@ -1,6 +1,12 @@
 import express from 'express'
 import { db } from './db.js'
-import { activityTotals, bookingsForDay, headlineStats, scheduleForDay } from './reporting.js'
+import {
+  activityTotals,
+  bookingsForDay,
+  headlineStats,
+  scheduleForDay,
+  sessionDetail,
+} from './reporting.js'
 
 const PORT = 3001
 
@@ -24,6 +30,16 @@ app.get('/api/stats', (req, res) => res.json(headlineStats(db, dateFromQuery(req
 app.get('/api/schedule', (req, res) => res.json(scheduleForDay(db, dateFromQuery(req))))
 app.get('/api/activities', (req, res) => res.json(activityTotals(db, dateFromQuery(req))))
 app.get('/api/bookings', (req, res) => res.json(bookingsForDay(db, dateFromQuery(req))))
+
+app.get('/api/sessions/:id', (req, res) => {
+  const id = Number(req.params.id)
+  const detail = Number.isInteger(id) ? sessionDetail(db, id) : null
+  if (!detail) {
+    res.status(404).json({ error: 'Session not found' })
+    return
+  }
+  res.json(detail)
+})
 
 app.listen(PORT, () => {
   console.log(`Parkside Activities API listening on http://localhost:${PORT}`)
