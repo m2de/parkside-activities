@@ -174,3 +174,50 @@ export function bookingsForDay(db: Database.Database, date: string): BookingList
     )
     .all(date) as BookingListEntry[]
 }
+
+export interface SessionSummary {
+  id: number
+  activity: string
+  date: string
+  start_time: string
+  duration_minutes: number
+  capacity: number
+}
+
+export interface SessionBooking {
+  id: number
+  guest_name: string
+  party_size: number
+  status: string
+  created_at: string
+}
+
+export interface SessionDetail {
+  session: SessionSummary
+  bookings: SessionBooking[]
+}
+
+// One session with every booking made against it, cancelled ones included,
+// in the order they were booked. Null when there's no such session.
+export function sessionDetail(db: Database.Database, sessionId: number): SessionDetail | null {
+  const session = db
+    .prepare(
+      `SELECT id, activity, date, start_time, duration_minutes, capacity
+       FROM sessions
+       WHERE id = ?`
+    )
+    .get(sessionId) as SessionSummary | undefined
+
+  if (!session) return null
+
+  const bookings = db
+    .prepare(
+      `SELECT id, guest_name, party_size, status, created_at
+       FROM bookings
+       WHERE session_id = ?
+       ORDER BY created_at, id`
+    )
+    .all(sessionId) as SessionBooking[]
+
+  return { session, bookings }
+}

@@ -1,6 +1,12 @@
 import Database from 'better-sqlite3'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { activityTotals, bookingsForDay, headlineStats, scheduleForDay } from './reporting'
+import {
+  activityTotals,
+  bookingsForDay,
+  headlineStats,
+  scheduleForDay,
+  sessionDetail,
+} from './reporting'
 
 let db: Database.Database
 
@@ -27,6 +33,7 @@ beforeAll(() => {
   insertSession.run(2, 'Aqua Fit', '2026-03-14', '09:30', 45, 20)
   insertSession.run(3, 'Pottery', '2026-03-14', '14:00', 90, 10)
   insertSession.run(4, 'Archery', '2026-03-15', '09:00', 60, 12)
+  insertSession.run(5, 'Tennis Coaching', '2026-03-16', '08:30', 60, 8)
 
   const insertBooking = db.prepare(
     `INSERT INTO bookings (session_id, guest_name, party_size, status, created_at)
@@ -138,5 +145,57 @@ describe('bookingsForDay', () => {
     const bookings = bookingsForDay(db, '2026-03-14')
     const cara = bookings.find((b) => b.guest_name === 'Cara Dunn')
     expect(cara?.status).toBe('cancelled')
+  })
+})
+
+describe('sessionDetail', () => {
+  it('returns the session with its activity, time and capacity', () => {
+    const detail = sessionDetail(db, 1)
+    expect(detail?.session).toEqual({
+      id: 1,
+      activity: 'Archery',
+      date: '2026-03-14',
+      start_time: '09:00',
+      duration_minutes: 60,
+      capacity: 12,
+    })
+  })
+
+  it('lists only that session\'s bookings, in the order they were made', () => {
+    const detail = sessionDetail(db, 1)
+    expect(detail?.bookings.map((b) => b.guest_name)).toEqual([
+      'Alice Brennan',
+      'Ben Carlisle',
+      'Cara Dunn',
+      'Dai Ellis',
+    ])
+  })
+
+  it('carries guest, party size, status and booked-at time on each booking', () => {
+    const detail = sessionDetail(db, 2)
+    expect(detail?.bookings).toEqual([
+      expect.objectContaining({
+        guest_name: 'Eve Fraser',
+        party_size: 5,
+        status: 'confirmed',
+        created_at: '2026-03-05T09:00:00Z',
+      }),
+      expect.objectContaining({
+        guest_name: 'Finn Gale',
+        party_size: 1,
+        status: 'cancelled',
+        created_at: '2026-03-06T09:30:00Z',
+      }),
+    ])
+  })
+
+  it('returns an empty bookings list for a session nobody has booked', () => {
+    const detail = sessionDetail(db, 5)
+    expect(detail?.session.activity).toBe('Tennis Coaching')
+    expect(detail?.bookings).toEqual([])
+  })
+
+  it('returns null for a session that does not exist', () => {
+    expect(sessionDetail(db, 999)).toBeNull()
   })
 })
