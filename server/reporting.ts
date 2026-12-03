@@ -16,7 +16,10 @@ export interface SessionWithBookings {
 }
 
 // Sessions for a single day, with booking totals attached via a single
-// grouped query rather than N+1 lookups.
+// grouped query rather than N+1 lookups. Cancelled bookings don't take up
+// places, so they're left out of the totals. The filter sits in the JOIN's ON
+// clause (not WHERE) so a session whose bookings are all cancelled still
+// appears, with zero bookings.
 function sessionsWithBookings(db: Database.Database, date: string): SessionWithBookings[] {
   return db
     .prepare(
@@ -30,7 +33,7 @@ function sessionsWithBookings(db: Database.Database, date: string): SessionWithB
          COUNT(b.id) AS bookingCount,
          COALESCE(SUM(b.party_size), 0) AS bookedPlaces
        FROM sessions s
-       LEFT JOIN bookings b ON b.session_id = s.id
+       LEFT JOIN bookings b ON b.session_id = s.id AND b.status <> 'cancelled'
        WHERE s.date = ?
        GROUP BY s.id
        ORDER BY s.start_time, s.activity`
@@ -80,7 +83,7 @@ export function headlineStats(db: Database.Database, date: string): HeadlineStat
       `SELECT AVG(b.party_size) AS avgPartySize
        FROM bookings b
        JOIN sessions s ON s.id = b.session_id
-       WHERE s.date = ?`
+       WHERE s.date = ? AND b.status <> 'cancelled'`
     )
     .get(date) as { avgPartySize: number | null }
 
@@ -137,7 +140,7 @@ export function activityTotals(db: Database.Database, date: string): ActivityTot
          COUNT(b.id) AS bookingCount,
          COALESCE(SUM(b.party_size), 0) AS bookedPlaces
        FROM sessions s
-       LEFT JOIN bookings b ON b.session_id = s.id
+       LEFT JOIN bookings b ON b.session_id = s.id AND b.status <> 'cancelled'
        WHERE s.date = ?
        GROUP BY s.activity
        ORDER BY bookedPlaces DESC`
