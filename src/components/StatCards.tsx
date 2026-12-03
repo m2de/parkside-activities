@@ -37,7 +37,8 @@ export default function StatCards({ stats }: Props) {
       </div>
       <div className="stat-card">
         <div className="stat-label">Avg Party</div>
-        <div className="stat-value">{stats.averagePartySize}</div>
+        {/* No bookings means no party size to average — a dash, not a misleading 0. */}
+        <div className="stat-value">{stats.bookingCount === 0 ? '—' : stats.averagePartySize}</div>
       </div>
     </div>
   )

@@ -18,6 +18,17 @@ function initialDate(): string {
   return fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayLocal()
 }
 
+// '2026-12-12' -> 'Saturday 12 December 2026'. Parsed at midday local time so
+// the weekday can't slip a day either side of a timezone boundary.
+function formatLongDate(isoDate: string): string {
+  return new Date(`${isoDate}T12:00:00`).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url)
   if (!response.ok) {
@@ -70,10 +81,38 @@ export default function App() {
     )
   }
 
+  const longDate = formatLongDate(date)
+
+  // Some days at Parkside genuinely have nothing on. Say so plainly rather
+  // than showing a row of zeros and empty tables, which reads as lost data.
+  if (schedule.length === 0) {
+    return (
+      <div className="container">
+        <h1>Parkside Activities</h1>
+        <p className="subtitle">{longDate}</p>
+        <div className="panel empty-state">
+          <h2>Nothing scheduled for {longDate}</h2>
+          <p>
+            There are no activity sessions on this date, so there are no bookings or totals to
+            show. This isn't an error — it's simply a day with nothing on.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  const sessionWord = schedule.length === 1 ? 'session' : 'sessions'
+
   return (
     <div className="container">
       <h1>Parkside Activities</h1>
-      <p className="subtitle">{date}</p>
+      <p className="subtitle">{longDate}</p>
+      {bookings.length === 0 && (
+        <div className="notice">
+          <strong>A quiet day.</strong> {schedule.length} {sessionWord} scheduled for {longDate},
+          but no one has booked yet.
+        </div>
+      )}
       <StatCards stats={stats} />
       <ScheduleTable sessions={schedule} />
       <ActivityTotals activities={activities} />
